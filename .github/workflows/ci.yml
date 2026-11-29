@@ -1,0 +1,91 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches:
+      - main
+      - chore/deployment-readiness
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Frontend checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NODE_ENV: production
+      ACCESS_TOKEN_SECRET: ci-only-access-secret-not-for-real-environments-0001
+      REFRESH_TOKEN_SECRET: ci-only-refresh-secret-not-for-real-environments-0002
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/jenga_wealth_ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Require committed lockfile
+        run: |
+          if [ ! -f package-lock.json ]; then
+            echo "::error::frontend/package-lock.json is missing. Run the Generate frontend lockfile workflow first."
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run tests
+        run: npm test -- --runInBand
+
+      - name: Build
+        run: npm run build
+
+  postgres-migrations:
+    name: PostgreSQL 17 migration verification
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: jenga_wealth_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d jenga_wealth_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Apply initial schema
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d jenga_wealth_ci -v ON_ERROR_STOP=1 -f database/migrations/init.sql
+
+      - name: Apply financial integrity migration
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d jenga_wealth_ci -v ON_ERROR_STOP=1 -f database/migrations/002_financial_integrity.sql
+
+      - name: Verify migration is re-runnable
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d jenga_wealth_ci -v ON_ERROR_STOP=1 -f database/migrations/002_financial_integrity.sql
