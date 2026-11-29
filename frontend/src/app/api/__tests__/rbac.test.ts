@@ -1,3 +1,5 @@
+import { NextRequest } from 'next/server'
+
 import { requireRole, hasRoleAccess } from '@/lib/rbac'
 
 describe('Role-Based Access Control', () => {
