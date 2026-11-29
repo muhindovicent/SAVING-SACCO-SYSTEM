@@ -1,6 +1,4 @@
 {
-  "version": 2,
-  "buildCommand": null,
-  "framework": null,
-  "cleanUrls": true
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs"
 }
