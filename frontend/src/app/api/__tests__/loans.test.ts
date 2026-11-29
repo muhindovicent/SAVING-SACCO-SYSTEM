@@ -1,3 +1,5 @@
+import { NextRequest } from 'next/server'
+
 jest.mock('@/lib/db', () => ({
   query: jest.fn(),
   getClient: jest.fn(),
