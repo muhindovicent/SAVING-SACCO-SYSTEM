@@ -1,34 +1,22 @@
 # Jenga Wealth Database
 
-PostgreSQL 17 database for Jenga Wealth SACCO management system.
+PostgreSQL 17 database for the Jenga Wealth SACCO management system.
 
 ## Contents
 
-- `docker-compose.yml` — PostgreSQL 17 + Redis 7 + RabbitMQ 3.13
-- `.env` — Database connection variables
-- `migrations/init.sql` — Full schema with 30+ tables, indexes, enums, and seed data
+- `docker-compose.yml` — local development services
+- `migrations/init.sql` — initial PostgreSQL schema
+- `migrations/002_financial_integrity.sql` — financial integrity constraints and idempotency support
 
-## Quick Start
+## Local development
 
-```bash
-docker compose up -d
-```
+1. Copy the root `.env.example` to a local `.env` file.
+2. Set a unique local PostgreSQL password.
+3. Start the database with `docker compose -f database/docker-compose.yml up -d postgres`.
+4. Apply the SQL migrations in order.
 
-## Connection
+## Production provisioning
 
-- Host: localhost:5432
-- Database: jenga_wealth
-- User: sacco_user
-- Password: Sacco@2024!
+Production databases must be provisioned through the reviewed Render Blueprint and GitHub-controlled workflow. Do not use demo credentials or seed production with sample members, balances, or loans.
 
-## Schema
-
-30+ tables covering: Users, Members, Savings, Loans, Shares, Contributions, Payments, Penalties, Accounting (double-entry), Governance (meetings, voting), Notifications, Documents, Audit, Settings.
-
-## Seed Data
-
-- admin@jengawealth.com / Admin@123 (admin)
-- treasurer@jengawealth.com / Admin@123 (treasurer)
-- john@jengawealth.com / Member@123 (member)
-- jane@jengawealth.com / Member@123 (member)
-- peter@jengawealth.com / Member@123 (member)
+The first administrator must be created through the protected, one-time administrator bootstrap procedure. Never commit administrator passwords, password hashes, database URLs, or provider tokens.
