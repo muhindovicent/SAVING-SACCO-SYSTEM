@@ -1,11 +1,30 @@
 import jwt from 'jsonwebtoken'
 import { cookies } from 'next/headers'
 
-const ACCESS_SECRET = process.env.ACCESS_TOKEN_SECRET || process.env.NEXTAUTH_SECRET || 'change-me'
-const REFRESH_SECRET = process.env.REFRESH_TOKEN_SECRET || process.env.NEXTAUTH_SECRET || 'change-me'
+function resolveTokenSecret(name: 'ACCESS_TOKEN_SECRET' | 'REFRESH_TOKEN_SECRET', developmentFallback: string): string {
+  const configured = process.env[name]
 
-if (!process.env.NEXTAUTH_SECRET) {
-  console.warn('NEXTAUTH_SECRET is not set. Using insecure fallback. Set a strong secret in production.')
+  if (process.env.NODE_ENV === 'production') {
+    if (!configured || configured.length < 32) {
+      throw new Error(`${name} must be configured with at least 32 characters in production`)
+    }
+    return configured
+  }
+
+  return configured || developmentFallback
+}
+
+const ACCESS_SECRET = resolveTokenSecret(
+  'ACCESS_TOKEN_SECRET',
+  'local-development-access-secret-do-not-use-in-production'
+)
+const REFRESH_SECRET = resolveTokenSecret(
+  'REFRESH_TOKEN_SECRET',
+  'local-development-refresh-secret-do-not-use-in-production'
+)
+
+if (process.env.NODE_ENV === 'production' && ACCESS_SECRET === REFRESH_SECRET) {
+  throw new Error('ACCESS_TOKEN_SECRET and REFRESH_TOKEN_SECRET must be different')
 }
 
 export interface TokenPayload {
