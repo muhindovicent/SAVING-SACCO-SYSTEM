@@ -1,8 +1,8 @@
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 -- Enum types
-CREATE TYPE user_role AS ENUM ('admin', 'treasurer', 'member');
-CREATE TYPE loan_status AS ENUM ('pending', 'active', 'repaid', 'defaulted', 'rejected', 'written_off');
+CREATE TYPE user_role AS ENUM ('admin', 'treasurer', 'loan_officer', 'member');
+CREATE TYPE loan_status AS ENUM ('pending', 'approved', 'active', 'repaid', 'defaulted', 'rejected', 'written_off');
 CREATE TYPE transaction_type AS ENUM ('deposit', 'withdrawal', 'interest', 'fee', 'transfer_in', 'transfer_out');
 CREATE TYPE payment_method AS ENUM ('mtn', 'airtel', 'bank', 'cash', 'payroll', 'qr');
 CREATE TYPE payment_status AS ENUM ('pending', 'completed', 'failed', 'refunded');
@@ -163,6 +163,7 @@ CREATE TABLE loans (
 
 CREATE TABLE loan_applications (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  application_no VARCHAR(30) UNIQUE,
   member_id UUID NOT NULL REFERENCES members(id),
   loan_type VARCHAR(50) NOT NULL,
   amount DECIMAL(15,2) NOT NULL,
@@ -471,17 +472,5 @@ CREATE INDEX idx_payment_transactions_member_id ON payment_transactions(member_i
 CREATE INDEX idx_payment_transactions_status ON payment_transactions(status);
 CREATE INDEX idx_members_status ON members(status);
 
--- Seed admin user (password: Admin@123)
-INSERT INTO users (email, password_hash, role) VALUES
-  ('admin@jengawealth.com', crypt('Admin@123', gen_salt('bf')), 'admin'),
-  ('treasurer@jengawealth.com', crypt('Admin@123', gen_salt('bf')), 'treasurer'),
-  ('john@jengawealth.com', crypt('Member@123', gen_salt('bf')), 'member'),
-  ('jane@jengawealth.com', crypt('Member@123', gen_salt('bf')), 'member'),
-  ('peter@jengawealth.com', crypt('Member@123', gen_salt('bf')), 'member');
-
-INSERT INTO members (user_id, member_no, first_name, last_name, phone, email, id_number) VALUES
-  ((SELECT id FROM users WHERE email='admin@jengawealth.com'), 'JNW-ADMIN-001', 'System', 'Administrator', '+256700000001', 'admin@jengawealth.com', 'CF000001'),
-  ((SELECT id FROM users WHERE email='treasurer@jengawealth.com'), 'JNW-TREAS-001', 'Finance', 'Officer', '+256700000002', 'treasurer@jengawealth.com', 'CF000002'),
-  ((SELECT id FROM users WHERE email='john@jengawealth.com'), 'JNW-MEM-001', 'John', 'Doe', '+256700000003', 'john@jengawealth.com', 'CF000003'),
-  ((SELECT id FROM users WHERE email='jane@jengawealth.com'), 'JNW-MEM-002', 'Jane', 'Smith', '+256700000004', 'jane@jengawealth.com', 'CF000004'),
-  ((SELECT id FROM users WHERE email='peter@jengawealth.com'), 'JNW-MEM-003', 'Peter', 'Kamau', '+256700000005', 'peter@jengawealth.com', 'CF000005');
+-- No demo users or passwords are created automatically.
+-- Provision the first administrator through the protected bootstrap procedure.
