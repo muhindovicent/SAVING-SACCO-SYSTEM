@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "test": "jest",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "bootstrap:admin": "node scripts/bootstrap-admin.cjs"
   },
   "dependencies": {
     "next": "^14.2.0",
