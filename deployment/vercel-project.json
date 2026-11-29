@@ -1,0 +1,23 @@
+{
+  "projectId": "prj_526b7qoNGvMbarF1oJVVWW0KfXtm",
+  "teamId": "team_LbTFd2mv7oHBhQzoUeRGPJux",
+  "framework": "nextjs",
+  "rootDirectory": "frontend",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "nodeVersion": "20.x",
+  "serverlessFunctionRegion": "fra1",
+  "previewDeploymentsDisabled": true,
+  "deploymentPolicy": {
+    "deploymentSources": [
+      {
+        "enabled": false,
+        "environments": [
+          { "type": "system", "target": "production" },
+          { "type": "system", "target": "preview" }
+        ],
+        "sources": ["git"]
+      }
+    ]
+  }
+}
