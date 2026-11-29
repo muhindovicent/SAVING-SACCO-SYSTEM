@@ -1,9 +1,8 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { loginWithApi } from '@/services/auth'
 import { useAuthStore } from '@/store/auth'
-import { seedDemoData } from '@/lib/seed'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -12,8 +11,6 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-
-  useEffect(() => { seedDemoData() }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
