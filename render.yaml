@@ -1,0 +1,10 @@
+# Render-managed PostgreSQL only.
+# The Next.js application and its API routes remain on Vercel.
+databases:
+  - name: jenga-wealth-postgres
+    databaseName: jenga_wealth
+    user: jenga_wealth_app
+    region: singapore
+    postgresMajorVersion: "17"
+    plan: 0.1c-256mb
+    connectionPool: pgbouncer
